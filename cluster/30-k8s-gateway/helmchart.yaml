@@ -13,6 +13,21 @@ spec:
   targetNamespace: kube-system
   createNamespace: false
   valuesContent: |-
+    # Image override: the ori-edge chart (2.4.0) is unmaintained and pins
+    # k8s_gateway v0.4.0, which starts Gateway API informers for the v1alpha2
+    # TLSRoute/GRPCRoute kinds whenever Gateway API CRDs exist. k3s installs the
+    # gateway-api-crd chart (1.7.1, v1 only) since 1.37, so every informer sync
+    # fails and every query answers SERVFAIL ("Could not sync required
+    # resources") — observed 2026-12-11 after the k8s-gateway pods were
+    # rescheduled. The project now lives at codeberg.org/k8s-gateway; its 1.x
+    # images only watch Gateway API kinds that are listed in `resources`.
+    # Unpin condition: move to the OCI chart
+    # oci://codeberg.org/k8s-gateway/charts/k8s-gateway (new `servers:` values
+    # schema), then drop this block.
+    image:
+      registry: codeberg.org
+      repository: k8s-gateway/k8s_gateway
+      tag: "1.9.2"
     domain: k8s.lan
     service:
       type: LoadBalancer
